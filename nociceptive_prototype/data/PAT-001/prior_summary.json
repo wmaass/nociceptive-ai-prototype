@@ -1,0 +1,20 @@
+[
+  {
+    "scenario": "normal",
+    "mean_cnt": 0.441,
+    "peak_cnt": 0.441,
+    "episodes": 3
+  },
+  {
+    "scenario": "acl_deficient",
+    "mean_cnt": 0.622,
+    "peak_cnt": 0.622,
+    "episodes": 3
+  },
+  {
+    "scenario": "meniscus_overload",
+    "mean_cnt": 0.719,
+    "peak_cnt": 0.719,
+    "episodes": 2
+  }
+]

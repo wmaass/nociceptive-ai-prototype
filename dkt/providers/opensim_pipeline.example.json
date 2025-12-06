@@ -1,0 +1,74 @@
+{
+  "normal": {
+    "opensim": {
+      "command": [
+        "{opensim_cmd}",
+        "run-tool",
+        "{repo_root}/assets/opensim/normal/tool_setup.xml",
+        "--patient-id",
+        "{patient_id}"
+      ],
+      "rosetta": true
+    },
+    "febio": {
+      "command": [
+        "{febio_cmd}",
+        "-i",
+        "{repo_root}/assets/febio/normal.feb"
+      ],
+      "rosetta": true
+    },
+    "tensor_csv": "{repo_root}/data/opensim_outputs/normal_tensor.csv",
+    "context": {
+      "experiment": "baseline"
+    }
+  },
+  "acl_deficient": {
+    "opensim": {
+      "command": [
+        "{opensim_cmd}",
+        "run-tool",
+        "{repo_root}/assets/opensim/acl_deficient/tool_setup.xml",
+        "--patient-id",
+        "{patient_id}"
+      ],
+      "rosetta": true
+    },
+    "febio": {
+      "command": [
+        "{febio_cmd}",
+        "-i",
+        "{repo_root}/assets/febio/acl_deficient.feb"
+      ],
+      "rosetta": true
+    },
+    "tensor_csv": "{repo_root}/data/opensim_outputs/acl_deficient_tensor.csv",
+    "context": {
+      "experiment": "acl_deficient"
+    }
+  },
+  "meniscus_overload": {
+    "opensim": {
+      "command": [
+        "{opensim_cmd}",
+        "run-tool",
+        "{repo_root}/assets/opensim/meniscus_overload/tool_setup.xml",
+        "--patient-id",
+        "{patient_id}"
+      ],
+      "rosetta": true
+    },
+    "febio": {
+      "command": [
+        "{febio_cmd}",
+        "-i",
+        "{repo_root}/assets/febio/meniscus_overload.feb"
+      ],
+      "rosetta": true
+    },
+    "tensor_csv": "{repo_root}/data/opensim_outputs/meniscus_overload_tensor.csv",
+    "context": {
+      "experiment": "meniscus_overload"
+    }
+  }
+}

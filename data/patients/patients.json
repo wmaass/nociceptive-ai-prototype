@@ -1,0 +1,16 @@
+[
+  {
+    "patient_id": "PAT-001",
+    "alias": "KneeTwin-01",
+    "sex": "female",
+    "age": 34,
+    "notes": "Baseline gait after ACL reconstruction."
+  },
+  {
+    "patient_id": "PAT-002",
+    "alias": "KneeTwin-02",
+    "sex": "male",
+    "age": 42,
+    "notes": "Meniscus overload monitoring."
+  }
+]

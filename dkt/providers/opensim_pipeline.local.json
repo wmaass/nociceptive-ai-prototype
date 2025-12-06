@@ -1,0 +1,98 @@
+{
+  "normal": {
+    "opensim": {
+      "command": [
+      "{python}",
+      "{repo_root}/scripts/generate_tensor_csv.py",
+      "--scenario",
+      "{scenario}",
+      "--steps",
+      "{steps}",
+      "--duration",
+      "{duration}",
+      "--seed",
+      "{seed}",
+      "--patient-id",
+      "{patient_id}",
+      "--out",
+      "{repo_root}/data/opensim_outputs/normal_tensor.csv"
+    ],
+      "rosetta": false
+    },
+    "febio": {
+      "command": [
+        "/usr/bin/true"
+      ],
+      "rosetta": false
+    },
+    "tensor_csv": "{repo_root}/data/opensim_outputs/normal_tensor.csv",
+    "context": {
+      "experiment": "baseline",
+      "rosseta_wrapped": true
+    }
+  },
+  "acl_deficient": {
+    "opensim": {
+      "command": [
+      "{python}",
+      "{repo_root}/scripts/generate_tensor_csv.py",
+      "--scenario",
+      "{scenario}",
+      "--steps",
+      "{steps}",
+      "--duration",
+      "{duration}",
+      "--seed",
+      "{seed}",
+      "--patient-id",
+      "{patient_id}",
+      "--out",
+      "{repo_root}/data/opensim_outputs/acl_deficient_tensor.csv"
+    ],
+      "rosetta": false
+    },
+    "febio": {
+      "command": [
+        "/usr/bin/true"
+      ],
+      "rosetta": false
+    },
+    "tensor_csv": "{repo_root}/data/opensim_outputs/acl_deficient_tensor.csv",
+    "context": {
+      "experiment": "acl_deficient",
+      "rosseta_wrapped": true
+    }
+  },
+  "meniscus_overload": {
+    "opensim": {
+      "command": [
+      "{python}",
+      "{repo_root}/scripts/generate_tensor_csv.py",
+      "--scenario",
+      "{scenario}",
+      "--steps",
+      "{steps}",
+      "--duration",
+      "{duration}",
+      "--seed",
+      "{seed}",
+      "--patient-id",
+      "{patient_id}",
+      "--out",
+      "{repo_root}/data/opensim_outputs/meniscus_overload_tensor.csv"
+    ],
+      "rosetta": false
+    },
+    "febio": {
+      "command": [
+        "/usr/bin/true"
+      ],
+      "rosetta": false
+    },
+    "tensor_csv": "{repo_root}/data/opensim_outputs/meniscus_overload_tensor.csv",
+    "context": {
+      "experiment": "meniscus_overload",
+      "rosseta_wrapped": true
+    }
+  }
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "patient_id": "PAT-001",
+    "opensim_model_path": "assets/opensim/pat_001/model.osim",
+    "febio_model_path": "assets/febio/pat_001/model.feb",
+    "mri_model_path": "assets/mri/pat_001/knee.nii.gz",
+    "parameters": {
+      "joint_laxity": 0.12,
+      "rom_deg": 135,
+      "meniscus_stiffness": 1.0
+    }
+  },
+  {
+    "patient_id": "PAT-002",
+    "opensim_model_path": "assets/opensim/pat_002/model.osim",
+    "febio_model_path": "assets/febio/pat_002/model.feb",
+    "mri_model_path": "assets/mri/pat_002/knee.nii.gz",
+    "parameters": {
+      "joint_laxity": 0.2,
+      "rom_deg": 120,
+      "meniscus_stiffness": 0.85
+    }
+  }
+]

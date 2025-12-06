@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Nociceptive AI Prototype Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background-color: #0f172a;
+        color: #e2e8f0;
+      }
+      body {
+        margin: 0;
+        padding: 2rem;
+      }
+      h1,
+      h2 {
+        margin-top: 0;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        gap: 1.5rem;
+      }
+      section {
+        background: rgba(30, 41, 59, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        box-shadow: 0 15px 35px rgba(15, 23, 42, 0.4);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 0.55rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        text-align: left;
+        font-size: 0.95rem;
+      }
+      th {
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        color: #cbd5f5;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      .narrative {
+        font-size: 0.9rem;
+        margin: 0.25rem 0 0.75rem;
+        color: #cbd5f5;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        background: rgba(248, 250, 252, 0.1);
+        font-size: 0.8rem;
+      }
+      .badge.high {
+        color: #fecdd3;
+      }
+      .badge.medium {
+        color: #fed7aa;
+      }
+      .badge.low {
+        color: #bbf7d0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Nociceptive AI Prototype — Live Dashboard</h1>
+      <p>Digital Knee Twin → CNT events → AMM priors</p>
+    </header>
+    <main>
+      <section>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 style="margin:0;">CNT Timeline</h2>
+          <label style="font-size:0.9rem;color:#cbd5f5;">
+            Patient:
+            <select id="patientSelect" style="margin-left:0.5rem;padding:0.2rem 0.4rem;">
+              <option value="">Global</option>
+            </select>
+          </label>
+        </div>
+        <canvas id="cntChart" height="320" style="margin-top:0.75rem; width:100%;"></canvas>
+      </section>
+      <section>
+        <h2>Nociceptive Priors</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Mean CNT</th>
+              <th>Peak CNT</th>
+              <th>Episodes</th>
+            </tr>
+          </thead>
+          <tbody id="priorTableBody"></tbody>
+        </table>
+      </section>
+      <section style="grid-column: 1 / -1">
+        <h2>Recent CNT Events</h2>
+        <div id="eventList"></div>
+      </section>
+    </main>
+    <script>
+      let cntChart;
+      const badgeClass = (cnt) => {
+        if (cnt >= 0.6) return "badge high";
+        if (cnt >= 0.35) return "badge medium";
+        return "badge low";
+      };
+
+      let currentPatientId = "";
+
+      async function fetchJSON(path) {
+        const response = await fetch(path);
+        if (!response.ok) {
+          throw new Error(`Failed to load ${path}: ${response.status}`);
+        }
+        return response.json();
+      }
+
+      function renderChart(events) {
+        const ctx = document.getElementById("cntChart").getContext("2d");
+        const labels = events.map((event) => event.scenario);
+        const data = events.map((event) => event.cnt);
+        if (cntChart) {
+          cntChart.data.labels = labels;
+          cntChart.data.datasets[0].data = data;
+          cntChart.update();
+          return;
+        }
+        const painZone = {
+          type: "line",
+          label: "Pain threshold",
+          data: labels.map(() => 0.6),
+          borderColor: "rgba(248, 113, 113, 0.9)",
+          borderDash: [6, 6],
+          pointRadius: 0,
+        };
+
+        cntChart = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              {
+                type: "line",
+                label: "",
+                data: labels.map(() => 0.6),
+                borderColor: "rgba(248, 113, 113, 0.4)",
+                borderWidth: 0,
+                fill: "start",
+                pointRadius: 0,
+                backgroundColor: "rgba(248, 113, 113, 0.08)",
+                order: 1,
+              },
+              {
+                label: "CNT scalar",
+                data,
+                borderColor: "#38bdf8",
+                backgroundColor: "rgba(56, 189, 248, 0.2)",
+                tension: 0.3,
+                fill: true,
+                pointRadius: 4,
+                order: 2,
+              },
+              painZone,
+            ],
+          },
+          options: {
+            scales: {
+              y: {
+                min: 0,
+                max: 1,
+                ticks: { stepSize: 0.2 },
+                title: { display: true, text: "CNT" },
+              },
+            },
+          },
+        });
+      }
+
+      function renderPriors(priors) {
+        const tbody = document.getElementById("priorTableBody");
+        tbody.innerHTML = "";
+        priors.forEach((prior) => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${prior.scenario}</td>
+            <td>${prior.mean_cnt.toFixed(2)}</td>
+            <td>${prior.peak_cnt.toFixed(2)}</td>
+            <td>${prior.episodes}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+
+      function renderEvents(events) {
+        const container = document.getElementById("eventList");
+        container.innerHTML = "";
+        events.forEach((event) => {
+          const div = document.createElement("div");
+          div.innerHTML = `
+            <div class="${badgeClass(event.cnt)}">
+              ${event.scenario} — CNT ${event.cnt.toFixed(2)}
+            </div>
+            <div class="narrative">${event.narrative}</div>
+          `;
+          container.appendChild(div);
+        });
+      }
+
+      async function refresh() {
+        try {
+          const query = currentPatientId ? `?patient_id=${encodeURIComponent(currentPatientId)}` : "";
+          const [events, priors] = await Promise.all([
+            fetchJSON(`/api/events${query}`),
+            fetchJSON(`/api/priors${query}`),
+          ]);
+          renderChart(events);
+          renderPriors(priors);
+          renderEvents(events);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      async function initPatients() {
+        try {
+          const list = await fetchJSON("/api/patients");
+          const select = document.getElementById("patientSelect");
+          select.innerHTML = "";
+          list.forEach((entry) => {
+            const option = document.createElement("option");
+            option.value = entry.patient_id;
+            option.textContent = entry.alias || entry.patient_id || "Global";
+            if (!entry.patient_id) option.textContent = "Global";
+            select.appendChild(option);
+          });
+          select.addEventListener("change", () => {
+            currentPatientId = select.value;
+            refresh();
+          });
+        } catch (err) {
+          console.error("Failed to load patients", err);
+        }
+      }
+
+      initPatients().then(() => {
+        refresh();
+        setInterval(refresh, 4000);
+      });
+    </script>
+  </body>
+</html>
