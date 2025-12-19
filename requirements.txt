@@ -1,0 +1,16 @@
+# Core dependencies
+numpy>=1.21.0
+scipy>=1.7.0
+
+# Optional: For visualizations
+matplotlib>=3.5.0
+
+# Web app dependencies
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+pydantic>=2.0.0
+
+# Optional: For advanced SSM (when PyTorch is available)
+# torch>=1.12.0
+# mamba-ssm>=1.0.0
+

@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<ExternalLoads xmlns="http://www.simtk.org/xml/1.0" version="1">
+  <objects>
+    <ExternalForce name="RightFoot_Force" applied_to_body="calcn_r" force_expressed_in_body="ground" point_expressed_in_body="ground" force_identifier="ground_force_r_v" point_identifier="ground_force_r_p" torque_identifier="ground_torque_r_"/>
+    <ExternalForce name="LeftFoot_Force" applied_to_body="calcn_l" force_expressed_in_body="ground" point_expressed_in_body="ground" force_identifier="ground_force_l_v" point_identifier="ground_force_l_p" torque_identifier="ground_torque_l_"/>
+  </objects>
+  <datafile>/Users/wmaass/Documents/Github/nociceptive-ai-prototype/data/opensim_models/sample_grf.mot</datafile>
+  <time_range>0.000000 1.000000</time_range>
+</ExternalLoads>

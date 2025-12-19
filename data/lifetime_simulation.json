@@ -1,0 +1,167 @@
+[
+  {
+    "age": 20,
+    "years_worked": 0,
+    "mean_cnt": 0.2570833333333333,
+    "max_cnt": 0.299,
+    "min_cnt": 0.207,
+    "std_cnt": 0.03588978112066008,
+    "dominant_phase": "SAFE",
+    "load_factor": 1.0,
+    "instability": 0.0
+  },
+  {
+    "age": 25,
+    "years_worked": 5,
+    "mean_cnt": 0.28524999999999995,
+    "max_cnt": 0.326,
+    "min_cnt": 0.239,
+    "std_cnt": 0.03382337702437966,
+    "dominant_phase": "SAFE",
+    "load_factor": 1.05275,
+    "instability": 0.02
+  },
+  {
+    "age": 30,
+    "years_worked": 10,
+    "mean_cnt": 0.3138333333333333,
+    "max_cnt": 0.354,
+    "min_cnt": 0.27,
+    "std_cnt": 0.03176956964699955,
+    "dominant_phase": "ADAPTATION",
+    "load_factor": 1.1055000000000001,
+    "instability": 0.04
+  },
+  {
+    "age": 35,
+    "years_worked": 15,
+    "mean_cnt": 0.3670833333333334,
+    "max_cnt": 0.407,
+    "min_cnt": 0.327,
+    "std_cnt": 0.028839955886851756,
+    "dominant_phase": "ADAPTATION",
+    "load_factor": 1.2068214285714285,
+    "instability": 0.06
+  },
+  {
+    "age": 40,
+    "years_worked": 20,
+    "mean_cnt": 0.42216666666666663,
+    "max_cnt": 0.46,
+    "min_cnt": 0.386,
+    "std_cnt": 0.025967394084804803,
+    "dominant_phase": "ADAPTATION",
+    "load_factor": 1.308142857142857,
+    "instability": 0.08
+  },
+  {
+    "age": 45,
+    "years_worked": 25,
+    "mean_cnt": 0.48066666666666674,
+    "max_cnt": 0.516,
+    "min_cnt": 0.447,
+    "std_cnt": 0.023952499289682114,
+    "dominant_phase": "ADAPTATION",
+    "load_factor": 1.4094642857142856,
+    "instability": 0.1
+  },
+  {
+    "age": 50,
+    "years_worked": 30,
+    "mean_cnt": 0.5430833333333334,
+    "max_cnt": 0.578,
+    "min_cnt": 0.509,
+    "std_cnt": 0.023570667977146676,
+    "dominant_phase": "SENSITIZED",
+    "load_factor": 1.5107857142857144,
+    "instability": 0.12
+  },
+  {
+    "age": 55,
+    "years_worked": 35,
+    "mean_cnt": 0.6071666666666667,
+    "max_cnt": 0.642,
+    "min_cnt": 0.56,
+    "std_cnt": 0.024609731589127277,
+    "dominant_phase": "SENSITIZED",
+    "load_factor": 1.6121071428571427,
+    "instability": 0.14
+  },
+  {
+    "age": 60,
+    "years_worked": 40,
+    "mean_cnt": 0.6605,
+    "max_cnt": 0.698,
+    "min_cnt": 0.613,
+    "std_cnt": 0.02146896985573986,
+    "dominant_phase": "IMPAIRMENT",
+    "load_factor": 1.7134285714285713,
+    "instability": 0.16
+  },
+  {
+    "age": 65,
+    "years_worked": 45,
+    "mean_cnt": 0.6941666666666667,
+    "max_cnt": 0.757,
+    "min_cnt": 0.637,
+    "std_cnt": 0.03049271315504009,
+    "dominant_phase": "IMPAIRMENT",
+    "load_factor": 1.81475,
+    "instability": 0.18
+  },
+  {
+    "age": 70,
+    "years_worked": 50,
+    "mean_cnt": 0.71875,
+    "max_cnt": 0.789,
+    "min_cnt": 0.657,
+    "std_cnt": 0.03945065483191206,
+    "dominant_phase": "IMPAIRMENT",
+    "load_factor": 2.0,
+    "instability": 0.2
+  },
+  {
+    "age": 75,
+    "years_worked": 55,
+    "mean_cnt": 0.7325833333333334,
+    "max_cnt": 0.806,
+    "min_cnt": 0.667,
+    "std_cnt": 0.04190357648485655,
+    "dominant_phase": "IMPAIRMENT",
+    "load_factor": 2.0,
+    "instability": 0.20500000000000002
+  },
+  {
+    "age": 80,
+    "years_worked": 60,
+    "mean_cnt": 0.7448333333333332,
+    "max_cnt": 0.821,
+    "min_cnt": 0.677,
+    "std_cnt": 0.04313705548082247,
+    "dominant_phase": "IMPAIRMENT",
+    "load_factor": 2.0,
+    "instability": 0.21000000000000002
+  },
+  {
+    "age": 85,
+    "years_worked": 65,
+    "mean_cnt": 0.7599166666666665,
+    "max_cnt": 0.841,
+    "min_cnt": 0.688,
+    "std_cnt": 0.0460424773684282,
+    "dominant_phase": "IMPAIRMENT",
+    "load_factor": 2.0,
+    "instability": 0.21500000000000002
+  },
+  {
+    "age": 90,
+    "years_worked": 70,
+    "mean_cnt": 0.7743333333333334,
+    "max_cnt": 0.858,
+    "min_cnt": 0.7,
+    "std_cnt": 0.04783362369249852,
+    "dominant_phase": "IMPAIRMENT",
+    "load_factor": 2.0,
+    "instability": 0.22
+  }
+]

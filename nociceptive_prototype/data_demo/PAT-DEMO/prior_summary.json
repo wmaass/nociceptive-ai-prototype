@@ -1,0 +1,8 @@
+[
+  {
+    "scenario": "acl_deficient",
+    "mean_cnt": 0.633,
+    "peak_cnt": 0.642,
+    "episodes": 3
+  }
+]

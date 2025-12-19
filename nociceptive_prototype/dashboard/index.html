@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <title>Nociceptive AI Prototype Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Cache buster version: increment on updates -->
+    <meta name="app-version" content="1.4.0" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
       :root {
@@ -14,6 +16,29 @@
       body {
         margin: 0;
         padding: 2rem;
+      }
+      .progress-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: transparent;
+        z-index: 9999;
+      }
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+        box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+        transition: width 0.3s ease;
+      }
+      .progress-bar.loading {
+        animation: progress-pulse 1.5s infinite;
+      }
+      @keyframes progress-pulse {
+        0%, 100% { opacity: 0.7; }
+        50% { opacity: 1; }
       }
       h1,
       h2 {
@@ -77,6 +102,9 @@
     </style>
   </head>
   <body>
+    <div class="progress-container">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
     <header>
       <h1>Nociceptive AI Prototype — Live Dashboard</h1>
       <p>Digital Knee Twin → CNT events → AMM priors</p>
@@ -85,12 +113,23 @@
       <section>
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <h2 style="margin:0;">CNT Timeline</h2>
-          <label style="font-size:0.9rem;color:#cbd5f5;">
-            Patient:
-            <select id="patientSelect" style="margin-left:0.5rem;padding:0.2rem 0.4rem;">
-              <option value="">Global</option>
-            </select>
-          </label>
+          <div style="display:flex;gap:1.5rem;font-size:0.9rem;color:#cbd5f5;">
+            <label>
+              Patient:
+              <select id="patientSelect" style="margin-left:0.5rem;padding:0.2rem 0.4rem;">
+                <option value="">Global</option>
+              </select>
+            </label>
+            <label>
+              Pain Profile:
+              <select id="profileSelect" style="margin-left:0.5rem;padding:0.2rem 0.4rem;">
+                <option value="">None (Default)</option>
+                <option value="pain_sensitive">Pain-Sensitive (+15%)</option>
+                <option value="normal">Normal (0%)</option>
+                <option value="pain_insensitive">Pain-Insensitive (-10%)</option>
+              </select>
+            </label>
+          </div>
         </div>
         <canvas id="cntChart" height="320" style="margin-top:0.75rem; width:100%;"></canvas>
       </section>
@@ -114,6 +153,28 @@
       </section>
     </main>
     <script>
+      // Progress bar functionality
+      function showProgress() {
+        const bar = document.getElementById("progressBar");
+        bar.classList.add("loading");
+        bar.style.width = "30%";
+      }
+
+      function updateProgress(percent) {
+        const bar = document.getElementById("progressBar");
+        bar.style.width = percent + "%";
+      }
+
+      function hideProgress() {
+        const bar = document.getElementById("progressBar");
+        bar.classList.remove("loading");
+        bar.style.width = "100%";
+        setTimeout(() => {
+          bar.style.opacity = "0";
+          bar.style.transition = "opacity 0.3s ease";
+        }, 300);
+      }
+
       let cntChart;
       const badgeClass = (cnt) => {
         if (cnt >= 0.6) return "badge high";
@@ -122,7 +183,20 @@
       };
 
       let currentPatientId = "";
-
+      let currentProfile = "";
+      
+      // Pain profile adjustments (matching profiles.py)
+      const profileOffsets = {
+        "pain_sensitive": 0.15,
+        "normal": 0.0,
+        "pain_insensitive": -0.10,
+      };
+      
+      const profileThresholds = {
+        "pain_sensitive": 0.45,
+        "normal": 0.60,
+        "pain_insensitive": 0.75,
+      };
       async function fetchJSON(path) {
         const response = await fetch(path);
         if (!response.ok) {
@@ -133,22 +207,20 @@
 
       function renderChart(events) {
         const ctx = document.getElementById("cntChart").getContext("2d");
+        const offset = profileOffsets[currentProfile] || 0;
+        const threshold = profileThresholds[currentProfile] || 0.6;
+        
         const labels = events.map((event) => event.scenario);
-        const data = events.map((event) => event.cnt);
+        const rawData = events.map((event) => event.cnt);
+        const data = rawData.map(cnt => Math.max(0, Math.min(1, cnt + offset)));
+        
         if (cntChart) {
           cntChart.data.labels = labels;
-          cntChart.data.datasets[0].data = data;
+          cntChart.data.datasets[0].data = labels.map(() => threshold);
+          cntChart.data.datasets[1].data = data;
           cntChart.update();
           return;
         }
-        const painZone = {
-          type: "line",
-          label: "Pain threshold",
-          data: labels.map(() => 0.6),
-          borderColor: "rgba(248, 113, 113, 0.9)",
-          borderDash: [6, 6],
-          pointRadius: 0,
-        };
 
         cntChart = new Chart(ctx, {
           type: "line",
@@ -158,7 +230,7 @@
               {
                 type: "line",
                 label: "",
-                data: labels.map(() => 0.6),
+                data: labels.map(() => threshold),
                 borderColor: "rgba(248, 113, 113, 0.4)",
                 borderWidth: 0,
                 fill: "start",
@@ -224,16 +296,24 @@
 
       async function refresh() {
         try {
+          showProgress();
+          updateProgress(30);
           const query = currentPatientId ? `?patient_id=${encodeURIComponent(currentPatientId)}` : "";
+          updateProgress(50);
           const [events, priors] = await Promise.all([
             fetchJSON(`/api/events${query}`),
             fetchJSON(`/api/priors${query}`),
           ]);
+          updateProgress(70);
           renderChart(events);
+          updateProgress(85);
           renderPriors(priors);
+          updateProgress(95);
           renderEvents(events);
+          hideProgress();
         } catch (err) {
           console.error(err);
+          hideProgress();
         }
       }
 
@@ -257,8 +337,17 @@
           console.error("Failed to load patients", err);
         }
       }
+      
+      function initProfiles() {
+        const profileSelect = document.getElementById("profileSelect");
+        profileSelect.addEventListener("change", () => {
+          currentProfile = profileSelect.value;
+          refresh();
+        });
+      }
 
       initPatients().then(() => {
+        initProfiles();
         refresh();
         setInterval(refresh, 4000);
       });

@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Nociceptor Web App</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group select,
+        .form-group input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .knee-visualization {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .knee-view {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border: 2px solid #ddd;
+        }
+
+        .knee-view h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .structure-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .structure-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .structure-item .name {
+            font-weight: bold;
+        }
+
+        .structure-item .density {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 AI Nociceptor Web App</h1>
+            <p>Real-time computational nociceptive trace (CNT) simulation and visualization</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Controls Card -->
+            <div class="card">
+                <h2>Simulation Controls</h2>
+                <div class="controls">
+                    <div class="form-group">
+                        <label for="scenario">Scenario</label>
+                        <select id="scenario">
+                            <option value="">Loading...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="steps">Steps</label>
+                        <input type="number" id="steps" value="100" min="10" max="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="duration">Duration (seconds)</label>
+                        <input type="number" id="duration" value="1.0" min="0.1" max="10.0" step="0.1">
+                    </div>
+                    <button class="btn" id="runSimulation">Run Simulation</button>
+                    <div class="status" id="status"></div>
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="card">
+                <h2>Simulation Summary</h2>
+                <div class="summary-stats">
+                    <div class="stat-card">
+                        <div class="value" id="meanCnt">-</div>
+                        <div class="label">Mean CNT</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="maxCnt">-</div>
+                        <div class="label">Max CNT</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="minCnt">-</div>
+                        <div class="label">Min CNT</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="nPhases">-</div>
+                        <div class="label">Phases</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CNT Timeseries Chart -->
+            <div class="card full-width">
+                <h2>CNT Timeseries</h2>
+                <div class="chart-container">
+                    <canvas id="cntChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Phase Timeline -->
+            <div class="card full-width">
+                <h2>Pain Phase Detection</h2>
+                <div class="chart-container">
+                    <canvas id="phaseChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Nociceptor Structures -->
+            <div class="card full-width">
+                <h2>Nociceptor Structures</h2>
+                <div class="structure-list" id="structureList">
+                    <div class="loading">Loading structures...</div>
+                </div>
+            </div>
+
+            <!-- Knee Nociceptor Visualization -->
+            <div class="card full-width">
+                <h2>Knee Nociceptor Array Locations</h2>
+                <div id="kneeVisualization" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                    <div>
+                        <h3 style="text-align: center; margin-bottom: 10px;">Sagittal View (Side)</h3>
+                        <canvas id="kneeSagittal" width="400" height="400"></canvas>
+                    </div>
+                    <div>
+                        <h3 style="text-align: center; margin-bottom: 10px;">Coronal View (Front)</h3>
+                        <canvas id="kneeCoronal" width="400" height="400"></canvas>
+                    </div>
+                </div>
+                <div id="kneeLegend" style="margin-top: 20px;"></div>
+            </div>
+
+            <!-- Lifetime Progression -->
+            <div class="card full-width">
+                <h2>Brick Layer Lifetime Pain Progression</h2>
+                <div class="chart-container" style="height: 400px;">
+                    <canvas id="lifetimeChart"></canvas>
+                </div>
+                <div id="lifetimeSummary" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Running simulation...</p>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let cntChart = null;
+        let phaseChart = null;
+        let lifetimeChart = null;
+        const API_BASE = window.location.origin;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadScenarios();
+            await loadStructures();
+            initializeCharts();
+            await loadKneeVisualization();
+            await loadLifetimeProgression();
+        });
+
+        // Load scenarios
+        async function loadScenarios() {
+            try {
+                const response = await fetch(`${API_BASE}/api/scenarios`);
+                const scenarios = await response.json();
+                
+                const select = document.getElementById('scenario');
+                select.innerHTML = scenarios.map(s => 
+                    `<option value="${s.id}">${s.name}</option>`
+                ).join('');
+                
+                if (scenarios.length > 0) {
+                    select.value = scenarios[0].id;
+                }
+            } catch (error) {
+                showStatus('Error loading scenarios: ' + error.message, 'error');
+            }
+        }
+
+        // Load structures
+        async function loadStructures() {
+            try {
+                const response = await fetch(`${API_BASE}/api/structures`);
+                const structures = await response.json();
+                
+                const list = document.getElementById('structureList');
+                list.innerHTML = structures.map(s => `
+                    <div class="structure-item" style="border-left-color: ${getStructureColor(s.id)}">
+                        <div>
+                            <div class="name">${s.name}</div>
+                            <div class="density">${s.innervation_density} innervation • Grid: ${s.grid_shape.join('×')}</div>
+                        </div>
+                        <div>Weight: ${s.weight_in_cnt.toFixed(2)}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                showStatus('Error loading structures: ' + error.message, 'error');
+            }
+        }
+
+        // Get structure color
+        function getStructureColor(structureId) {
+            const colors = {
+                'capsule': '#FF0000',
+                'fat_pad': '#FFA500',
+                'acl': '#0000FF',
+                'pcl': '#00FF00',
+                'mcl': '#FF00FF',
+                'lcl': '#FFD700',
+                'subchondral_medial': '#800080',
+                'subchondral_lateral': '#800080',
+                'periosteum_femur': '#00FFFF',
+                'periosteum_tibia': '#00FFFF',
+            };
+            return colors[structureId] || '#808080';
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // CNT Timeseries Chart
+            const cntCtx = document.getElementById('cntChart').getContext('2d');
+            cntChart = new Chart(cntCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'CNT (Computational Nociceptive Trace)',
+                        data: [],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1.0,
+                            title: {
+                                display: true,
+                                text: 'CNT Value'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time (s)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Phase Chart
+            const phaseCtx = document.getElementById('phaseChart').getContext('2d');
+            phaseChart = new Chart(phaseCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Phase Duration',
+                        data: [],
+                        backgroundColor: [
+                            'rgba(75, 192, 192, 0.6)',  // SAFE
+                            'rgba(255, 206, 86, 0.6)',   // ALARM
+                            'rgba(255, 159, 64, 0.6)',  // ADAPTATION
+                            'rgba(255, 99, 132, 0.6)',  // SENSITIZED
+                            'rgba(153, 102, 255, 0.6)', // IMPAIRMENT
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Duration (s)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Run simulation
+        document.getElementById('runSimulation').addEventListener('click', async () => {
+            const scenario = document.getElementById('scenario').value;
+            const steps = parseInt(document.getElementById('steps').value);
+            const duration = parseFloat(document.getElementById('duration').value);
+
+            if (!scenario) {
+                showStatus('Please select a scenario', 'error');
+                return;
+            }
+
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('runSimulation').disabled = true;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/simulate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        scenario,
+                        steps,
+                        duration_s: duration,
+                    }),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                updateVisualizations(data);
+                showStatus('Simulation completed successfully!', 'success');
+
+            } catch (error) {
+                showStatus('Error running simulation: ' + error.message, 'error');
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('runSimulation').disabled = false;
+            }
+        });
+
+        // Update visualizations
+        function updateVisualizations(data) {
+            // Update summary stats
+            document.getElementById('meanCnt').textContent = data.summary.mean_cnt.toFixed(3);
+            document.getElementById('maxCnt').textContent = data.summary.max_cnt.toFixed(3);
+            document.getElementById('minCnt').textContent = data.summary.min_cnt.toFixed(3);
+            document.getElementById('nPhases').textContent = data.summary.n_phases;
+
+            // Update CNT chart
+            const times = data.nociceptor_results.map(r => r.timestamp);
+            const cnts = data.cnt_sequence;
+            
+            cntChart.data.labels = times;
+            cntChart.data.datasets[0].data = cnts;
+            cntChart.update();
+
+            // Update phase chart
+            if (data.phases && data.phases.length > 0) {
+                const phaseDurations = {};
+                data.phases.forEach(phase => {
+                    const duration = phase.end_time - phase.start_time;
+                    if (!phaseDurations[phase.phase]) {
+                        phaseDurations[phase.phase] = 0;
+                    }
+                    phaseDurations[phase.phase] += duration;
+                });
+
+                phaseChart.data.labels = Object.keys(phaseDurations);
+                phaseChart.data.datasets[0].data = Object.values(phaseDurations);
+                phaseChart.update();
+            }
+        }
+
+        // Show status message
+        function showStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+            
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 5000);
+        }
+
+        // Load knee visualization
+        async function loadKneeVisualization() {
+            try {
+                const response = await fetch(`${API_BASE}/api/visualization/knee`);
+                const data = await response.json();
+                
+                drawKneeVisualization(data.structures);
+            } catch (error) {
+                console.error('Error loading knee visualization:', error);
+            }
+        }
+
+        // Draw knee visualization
+        function drawKneeVisualization(structures) {
+            const sagittalCanvas = document.getElementById('kneeSagittal');
+            const coronalCanvas = document.getElementById('kneeCoronal');
+            
+            if (!sagittalCanvas || !coronalCanvas) return;
+            
+            const sagittalCtx = sagittalCanvas.getContext('2d');
+            const coronalCtx = coronalCanvas.getContext('2d');
+            
+            // Clear canvases
+            sagittalCtx.clearRect(0, 0, 400, 400);
+            coronalCtx.clearRect(0, 0, 400, 400);
+            
+            // Draw simplified knee diagrams
+            drawKneeDiagram(sagittalCtx, structures, 'sagittal');
+            drawKneeDiagram(coronalCtx, structures, 'coronal');
+            
+            // Create legend
+            const legend = document.getElementById('kneeLegend');
+            legend.innerHTML = '<h3>Nociceptor Structures:</h3><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px;">' +
+                structures.map(s => `
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 20px; height: 20px; background: ${s.color}; border: 1px solid #333;"></div>
+                        <div>
+                            <strong>${s.name}</strong><br>
+                            <small>${s.innervation_density} • ${s.n_nociceptors} nociceptors</small>
+                        </div>
+                    </div>
+                `).join('') + '</div>';
+        }
+
+        // Draw knee diagram - matching PNG style
+        function drawKneeDiagram(ctx, structures, view) {
+            const width = 400;
+            const height = 400;
+            
+            // Scale to match PNG coordinates (PNG uses 0-5 range, we use 0-400 pixels)
+            const scale = 80; // pixels per unit
+            const offsetX = width / 2;
+            const offsetY = height / 2;
+            
+            // Helper to convert PNG coordinates to canvas
+            const toCanvas = (x, y) => ({
+                x: (x - 2.5) * scale + offsetX,
+                y: (y - 2.5) * scale + offsetY
+            });
+            
+            // Clear canvas with white background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Draw femur (top) - grey rounded rectangle
+            const femurY = toCanvas(2.5, 4.0);
+            ctx.fillStyle = '#e0e0e0';
+            ctx.strokeStyle = '#333333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(femurY.x - 125, femurY.y - 30, 250, 50, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#333333';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Femur', femurY.x, femurY.y + 5);
+            
+            // Draw tibia (bottom) - grey rounded rectangle
+            const tibiaY = toCanvas(2.5, 1.25);
+            ctx.fillStyle = '#e0e0e0';
+            ctx.strokeStyle = '#333333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(tibiaY.x - 100, tibiaY.y - 75, 200, 75, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#333333';
+            ctx.fillText('Tibia', tibiaY.x, tibiaY.y + 5);
+            
+            // Draw patella (kneecap) - light blue ellipse
+            const patellaPos = toCanvas(3.2, 2.5);
+            ctx.fillStyle = '#b0d4ff';
+            ctx.strokeStyle = '#0066cc';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(patellaPos.x, patellaPos.y, 40, 60, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#0066cc';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText('Patella', patellaPos.x, patellaPos.y + 5);
+            
+            if (view === 'sagittal') {
+                // SAGITTAL VIEW (Side)
+                
+                // Draw joint capsule - red dashed ellipse
+                const capsulePos = toCanvas(2.5, 2.5);
+                ctx.strokeStyle = '#FF0000';
+                ctx.lineWidth = 4;
+                ctx.setLineDash([8, 8]);
+                ctx.beginPath();
+                ctx.ellipse(capsulePos.x, capsulePos.y, 88, 112, 0, 0, 2 * Math.PI);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                // Add nociceptor dots on capsule (20 dots around ellipse)
+                for (let i = 0; i < 20; i++) {
+                    const angle = (i / 20) * 2 * Math.PI;
+                    const x = capsulePos.x + 88 * Math.cos(angle);
+                    const y = capsulePos.y + 112 * Math.sin(angle);
+                    ctx.fillStyle = '#FF0000';
+                    ctx.strokeStyle = '#8B0000';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                
+                // Draw fat pad (Hoffa's) - orange ellipse behind patella
+                const fatPadPos = toCanvas(2.8, 2.3);
+                ctx.fillStyle = '#FFA500';
+                ctx.strokeStyle = '#FF8C00';
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = 0.6;
+                ctx.beginPath();
+                ctx.ellipse(fatPadPos.x, fatPadPos.y, 48, 64, -0.26, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+                
+                // Add nociceptor grid in fat pad (4x3 grid)
+                for (let i = 0; i < 4; i++) {
+                    for (let j = 0; j < 3; j++) {
+                        const x = fatPadPos.x - 24 + i * 12;
+                        const y = fatPadPos.y - 32 + j * 16;
+                        ctx.fillStyle = '#FF8C00';
+                        ctx.beginPath();
+                        ctx.arc(x, y, 2.4, 0, 2 * Math.PI);
+                        ctx.fill();
+                    }
+                }
+                
+                // Draw ACL - blue line with dots
+                const aclStart = toCanvas(2.0, 3.2);
+                const aclEnd = toCanvas(3.0, 1.8);
+                ctx.strokeStyle = '#0000FF';
+                ctx.lineWidth = 3;
+                ctx.globalAlpha = 0.8;
+                ctx.beginPath();
+                ctx.moveTo(aclStart.x, aclStart.y);
+                ctx.lineTo(aclEnd.x, aclEnd.y);
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+                
+                // Add nociceptor dots along ACL (8 dots)
+                for (let t = 0; t <= 1; t += 1/7) {
+                    const x = aclStart.x + t * (aclEnd.x - aclStart.x);
+                    const y = aclStart.y + t * (aclEnd.y - aclStart.y);
+                    ctx.fillStyle = '#0000FF';
+                    ctx.strokeStyle = '#00008B';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3.2, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                
+                // Draw PCL - green line with dots
+                const pclStart = toCanvas(3.0, 3.2);
+                const pclEnd = toCanvas(2.0, 1.8);
+                ctx.strokeStyle = '#00FF00';
+                ctx.lineWidth = 3;
+                ctx.globalAlpha = 0.8;
+                ctx.beginPath();
+                ctx.moveTo(pclStart.x, pclStart.y);
+                ctx.lineTo(pclEnd.x, pclEnd.y);
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+                
+                // Add nociceptor dots along PCL (8 dots)
+                for (let t = 0; t <= 1; t += 1/7) {
+                    const x = pclStart.x + t * (pclEnd.x - pclStart.x);
+                    const y = pclStart.y + t * (pclEnd.y - pclStart.y);
+                    ctx.fillStyle = '#00FF00';
+                    ctx.strokeStyle = '#006400';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3.2, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                
+                // Draw subchondral bone - purple ellipses on tibial plateaus
+                const medialPlateau = toCanvas(2.0, 1.0);
+                const lateralPlateau = toCanvas(3.6, 1.0);
+                ctx.fillStyle = '#800080';
+                ctx.strokeStyle = '#4B0082';
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = 0.5;
+                
+                // Medial plateau
+                ctx.beginPath();
+                ctx.ellipse(medialPlateau.x, medialPlateau.y, 48, 24, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                
+                // Lateral plateau
+                ctx.beginPath();
+                ctx.ellipse(lateralPlateau.x, lateralPlateau.y, 48, 24, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+                
+                // Add nociceptor grid on plateaus (4x2 grid each)
+                for (const plateau of [medialPlateau, lateralPlateau]) {
+                    for (let i = 0; i < 4; i++) {
+                        for (let j = 0; j < 2; j++) {
+                            const x = plateau.x - 20 + i * 12;
+                            const y = plateau.y - 8 + j * 12;
+                            ctx.fillStyle = '#4B0082';
+                            ctx.beginPath();
+                            ctx.arc(x, y, 2.4, 0, 2 * Math.PI);
+                            ctx.fill();
+                        }
+                    }
+                }
+                
+                // Draw periosteum - cyan rectangles on bone surfaces
+                ctx.fillStyle = '#00FFFF';
+                ctx.strokeStyle = '#008B8B';
+                ctx.lineWidth = 1;
+                ctx.globalAlpha = 0.4;
+                
+                // Periosteum on femur
+                const periFemur = toCanvas(2.5, 3.6);
+                ctx.fillRect(periFemur.x - 100, periFemur.y - 10, 200, 16);
+                ctx.strokeRect(periFemur.x - 100, periFemur.y - 10, 200, 16);
+                
+                // Periosteum on tibia
+                const periTibia = toCanvas(2.5, 0.6);
+                ctx.fillRect(periTibia.x - 80, periTibia.y - 10, 160, 16);
+                ctx.strokeRect(periTibia.x - 80, periTibia.y - 10, 160, 16);
+                ctx.globalAlpha = 1.0;
+                
+                // Add nociceptor dots on periosteum (8 dots each)
+                for (let i = 0; i < 8; i++) {
+                    const x = periFemur.x - 88 + i * 25;
+                    ctx.fillStyle = '#008B8B';
+                    ctx.beginPath();
+                    ctx.arc(x, periFemur.y, 1.6, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(x, periTibia.y, 1.6, 0, 2 * Math.PI);
+                    ctx.fill();
+                }
+                
+            } else {
+                // CORONAL VIEW (Front)
+                
+                // Draw joint capsule - red dashed ellipse
+                const capsulePos = toCanvas(2.5, 2.5);
+                ctx.strokeStyle = '#FF0000';
+                ctx.lineWidth = 4;
+                ctx.setLineDash([8, 8]);
+                ctx.beginPath();
+                ctx.ellipse(capsulePos.x, capsulePos.y, 112, 88, 0, 0, 2 * Math.PI);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                // Add nociceptor dots on capsule (20 dots)
+                for (let i = 0; i < 20; i++) {
+                    const angle = (i / 20) * 2 * Math.PI;
+                    const x = capsulePos.x + 112 * Math.cos(angle);
+                    const y = capsulePos.y + 88 * Math.sin(angle);
+                    ctx.fillStyle = '#FF0000';
+                    ctx.strokeStyle = '#8B0000';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                
+                // Draw MCL - magenta vertical line with dots
+                const mclPos = toCanvas(1.2, 2.25);
+                ctx.strokeStyle = '#FF00FF';
+                ctx.lineWidth = 3;
+                ctx.globalAlpha = 0.8;
+                ctx.beginPath();
+                ctx.moveTo(mclPos.x, mclPos.y - 80);
+                ctx.lineTo(mclPos.x, mclPos.y + 80);
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+                
+                // Add nociceptor dots along MCL (10 dots)
+                for (let i = 0; i < 10; i++) {
+                    const y = mclPos.y - 80 + i * 16;
+                    ctx.fillStyle = '#FF00FF';
+                    ctx.strokeStyle = '#8B008B';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(mclPos.x, y, 3.2, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                
+                // Draw LCL - gold vertical line with dots
+                const lclPos = toCanvas(3.8, 2.25);
+                ctx.strokeStyle = '#FFD700';
+                ctx.lineWidth = 3;
+                ctx.globalAlpha = 0.8;
+                ctx.beginPath();
+                ctx.moveTo(lclPos.x, lclPos.y - 80);
+                ctx.lineTo(lclPos.x, lclPos.y + 80);
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+                
+                // Add nociceptor dots along LCL (6 dots - sparse)
+                for (let i = 0; i < 6; i++) {
+                    const y = lclPos.y - 80 + i * 26.67;
+                    ctx.fillStyle = '#FFD700';
+                    ctx.strokeStyle = '#B8860B';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(lclPos.x, y, 3.2, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                
+                // Draw subchondral bone - purple ellipses
+                const medialPlateau = toCanvas(1.5, 1.0);
+                const lateralPlateau = toCanvas(3.5, 1.0);
+                ctx.fillStyle = '#800080';
+                ctx.strokeStyle = '#4B0082';
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = 0.5;
+                
+                ctx.beginPath();
+                ctx.ellipse(medialPlateau.x, medialPlateau.y, 40, 24, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.ellipse(lateralPlateau.x, lateralPlateau.y, 40, 24, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+                
+                // Add nociceptor grid on plateaus (3x2 grid each)
+                for (const plateau of [medialPlateau, lateralPlateau]) {
+                    for (let i = 0; i < 3; i++) {
+                        for (let j = 0; j < 2; j++) {
+                            const x = plateau.x - 16 + i * 12;
+                            const y = plateau.y - 8 + j * 12;
+                            ctx.fillStyle = '#4B0082';
+                            ctx.beginPath();
+                            ctx.arc(x, y, 2.4, 0, 2 * Math.PI);
+                            ctx.fill();
+                        }
+                    }
+                }
+                
+                // Draw fat pad - orange ellipse
+                const fatPadPos = toCanvas(2.5, 2.2);
+                ctx.fillStyle = '#FFA500';
+                ctx.strokeStyle = '#FF8C00';
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = 0.6;
+                ctx.beginPath();
+                ctx.ellipse(fatPadPos.x, fatPadPos.y, 64, 48, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+                
+                // Add nociceptor grid in fat pad (5x3 grid)
+                for (let i = 0; i < 5; i++) {
+                    for (let j = 0; j < 3; j++) {
+                        const x = fatPadPos.x - 32 + i * 12;
+                        const y = fatPadPos.y - 24 + j * 12;
+                        ctx.fillStyle = '#FF8C00';
+                        ctx.beginPath();
+                        ctx.arc(x, y, 2.4, 0, 2 * Math.PI);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+        
+        // Add roundRect polyfill if not available
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, width, height, radius) {
+                this.beginPath();
+                this.moveTo(x + radius, y);
+                this.lineTo(x + width - radius, y);
+                this.quadraticCurveTo(x + width, y, x + width, y + radius);
+                this.lineTo(x + width, y + height - radius);
+                this.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+                this.lineTo(x + radius, y + height);
+                this.quadraticCurveTo(x, y + height, x, y + height - radius);
+                this.lineTo(x, y + radius);
+                this.quadraticCurveTo(x, y, x + radius, y);
+                this.closePath();
+            };
+        }
+
+        // Load lifetime progression
+        async function loadLifetimeProgression() {
+            try {
+                const response = await fetch(`${API_BASE}/api/visualization/lifetime`);
+                const data = await response.json();
+                
+                drawLifetimeChart(data);
+                updateLifetimeSummary(data);
+            } catch (error) {
+                console.error('Error loading lifetime progression:', error);
+                document.getElementById('lifetimeChart').parentElement.innerHTML = 
+                    '<p style="color: #999; text-align: center; padding: 40px;">Lifetime data not available. Run scripts/simulate_lifetime_pain.py to generate data.</p>';
+            }
+        }
+
+        // Draw lifetime chart - matching PNG style
+        function drawLifetimeChart(data) {
+            const ctx = document.getElementById('lifetimeChart').getContext('2d');
+            
+            // Phase colors matching PNG
+            const phaseColors = {
+                'SAFE': 'rgba(0, 255, 0, 0.3)',        // Green
+                'ALARM': 'rgba(255, 255, 0, 0.4)',     // Yellow
+                'ADAPTATION': 'rgba(255, 165, 0, 0.35)', // Orange
+                'SENSITIZED': 'rgba(255, 0, 0, 0.4)',   // Red
+                'IMPAIRMENT': 'rgba(139, 0, 0, 0.5)',   // Dark red
+            };
+            
+            // Create interpolated data for smoother visualization (monthly resolution)
+            const interpolateData = (ages, values) => {
+                const interpolated = [];
+                for (let age = ages[0]; age <= ages[ages.length - 1]; age += 1/12) {
+                    let idx = 0;
+                    for (let i = 0; i < ages.length - 1; i++) {
+                        if (age >= ages[i] && age <= ages[i + 1]) {
+                            idx = i;
+                            break;
+                        }
+                    }
+                    if (idx < ages.length - 1) {
+                        const t = (age - ages[idx]) / (ages[idx + 1] - ages[idx]);
+                        interpolated.push(values[idx] + t * (values[idx + 1] - values[idx]));
+                    } else {
+                        interpolated.push(values[values.length - 1]);
+                    }
+                }
+                return interpolated;
+            };
+            
+            // Create interpolated age range (monthly resolution)
+            const ageRange = [];
+            const minAge = Math.floor(data.ages[0]);
+            const maxAge = Math.ceil(data.ages[data.ages.length - 1]);
+            for (let age = minAge; age <= maxAge; age += 1/12) {
+                ageRange.push(age);
+            }
+            
+            const cntInterp = interpolateData(data.ages, data.mean_cnts);
+            const conf68UpperInterp = interpolateData(data.ages, data.confidence_68_upper);
+            const conf68LowerInterp = interpolateData(data.ages, data.confidence_68_lower);
+            const conf95UpperInterp = interpolateData(data.ages, data.confidence_95_upper);
+            const conf95LowerInterp = interpolateData(data.ages, data.confidence_95_lower);
+            
+            // Determine phases for interpolated data
+            const phaseInterp = cntInterp.map(cnt => {
+                if (cnt < 0.3) return 'SAFE';
+                if (cnt < 0.5) return 'ADAPTATION';
+                if (cnt < 0.65) return 'SENSITIZED';
+                return 'IMPAIRMENT';
+            });
+            
+            // Create phase background regions as datasets
+            const phaseDatasets = [];
+            let currentPhase = phaseInterp[0];
+            let phaseStart = 0;
+            for (let i = 1; i < phaseInterp.length; i++) {
+                if (phaseInterp[i] !== currentPhase) {
+                    // Create a dataset for this phase region
+                    const phaseData = new Array(ageRange.length).fill(null);
+                    for (let j = phaseStart; j < i; j++) {
+                        phaseData[j] = 1.0; // Fill to top
+                    }
+                    phaseDatasets.push({
+                        label: `${currentPhase} Phase`,
+                        data: phaseData,
+                        backgroundColor: phaseColors[currentPhase] || 'rgba(0,0,0,0.1)',
+                        borderWidth: 0,
+                        fill: true,
+                        pointRadius: 0,
+                        order: 0,
+                        showLine: false,
+                    });
+                    currentPhase = phaseInterp[i];
+                    phaseStart = i;
+                }
+            }
+            // Final phase region
+            const finalPhaseData = new Array(ageRange.length).fill(null);
+            for (let j = phaseStart; j < ageRange.length; j++) {
+                finalPhaseData[j] = 1.0;
+            }
+            phaseDatasets.push({
+                label: `${currentPhase} Phase`,
+                data: finalPhaseData,
+                backgroundColor: phaseColors[currentPhase] || 'rgba(0,0,0,0.1)',
+                borderWidth: 0,
+                fill: true,
+                pointRadius: 0,
+                order: 0,
+                showLine: false,
+            });
+            
+            // Find knee replacement threshold crossing
+            let replacementStartIdx = null;
+            for (let i = 0; i < cntInterp.length; i++) {
+                if (cntInterp[i] >= data.knee_replacement_threshold) {
+                    replacementStartIdx = i;
+                    break;
+                }
+            }
+            
+            // Create knee replacement region dataset
+            const replacementData = new Array(ageRange.length).fill(null);
+            if (replacementStartIdx !== null) {
+                for (let i = replacementStartIdx; i < ageRange.length; i++) {
+                    replacementData[i] = 1.0;
+                }
+            }
+            
+            // Convert all datasets to {x, y} format for proper x-axis handling
+            const convertToXY = (ages, values) => {
+                return ages.map((age, idx) => ({ x: age, y: values[idx] }));
+            };
+            
+            // Convert phase datasets to {x, y} format
+            const phaseDatasetsXY = phaseDatasets.map(dataset => ({
+                ...dataset,
+                data: convertToXY(ageRange, dataset.data)
+            }));
+            
+            lifetimeChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [
+                        // Phase background regions (drawn first, behind everything)
+                        ...phaseDatasetsXY,
+                        // Knee replacement region
+                        ...(replacementStartIdx !== null ? [{
+                            label: 'Knee Replacement Required',
+                            data: convertToXY(ageRange, replacementData),
+                            backgroundColor: 'rgba(139, 0, 0, 0.3)',
+                            borderColor: '#ff0000',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: true,
+                            pointRadius: 0,
+                            order: 1,
+                            showLine: false,
+                        }] : []),
+                        // Confidence intervals
+                        {
+                            label: '95% Confidence Interval (Upper)',
+                            data: convertToXY(ageRange, conf95UpperInterp),
+                            borderColor: 'rgba(0, 0, 255, 0.15)',
+                            backgroundColor: 'rgba(0, 0, 255, 0.15)',
+                            fill: '+1',
+                            pointRadius: 0,
+                            order: 2,
+                        },
+                        {
+                            label: '95% Confidence Interval (Lower)',
+                            data: convertToXY(ageRange, conf95LowerInterp),
+                            borderColor: 'rgba(0, 0, 255, 0.15)',
+                            backgroundColor: 'rgba(0, 0, 255, 0.15)',
+                            fill: false,
+                            pointRadius: 0,
+                            order: 2,
+                        },
+                        {
+                            label: '68% Confidence Interval (Upper)',
+                            data: convertToXY(ageRange, conf68UpperInterp),
+                            borderColor: 'rgba(0, 0, 255, 0.25)',
+                            backgroundColor: 'rgba(0, 0, 255, 0.25)',
+                            fill: '+1',
+                            pointRadius: 0,
+                            order: 3,
+                        },
+                        {
+                            label: '68% Confidence Interval (Lower)',
+                            data: convertToXY(ageRange, conf68LowerInterp),
+                            borderColor: 'rgba(0, 0, 255, 0.25)',
+                            backgroundColor: 'rgba(0, 0, 255, 0.25)',
+                            fill: false,
+                            pointRadius: 0,
+                            order: 3,
+                        },
+                        // Knee replacement threshold line
+                        {
+                            label: 'Knee Replacement Threshold',
+                            data: convertToXY(ageRange, ageRange.map(() => data.knee_replacement_threshold)),
+                            borderColor: '#ff0000',
+                            borderWidth: 3,
+                            borderDash: [8, 8],
+                            pointRadius: 0,
+                            fill: false,
+                            order: 4,
+                        },
+                        // Mean CNT line
+                        {
+                            label: 'Mean CNT (Pain-like Signal)',
+                            data: convertToXY(ageRange, cntInterp),
+                            borderColor: '#000000',
+                            backgroundColor: 'rgba(0, 0, 0, 0.1)',
+                            borderWidth: 3,
+                            fill: false,
+                            pointRadius: 0,
+                            order: 5,
+                        },
+                        // Data points with phase colors
+                        {
+                            label: 'Data Points',
+                            data: data.ages.map((age, idx) => ({
+                                x: age,
+                                y: data.mean_cnts[idx]
+                            })),
+                            borderColor: data.phases.map(p => {
+                                const colors = {
+                                    'SAFE': '#00FF00',
+                                    'ADAPTATION': '#FFA500',
+                                    'SENSITIZED': '#FF0000',
+                                    'IMPAIRMENT': '#8B0000'
+                                };
+                                return colors[p] || '#999';
+                            }),
+                            backgroundColor: data.phases.map(p => {
+                                const colors = {
+                                    'SAFE': '#00FF00',
+                                    'ADAPTATION': '#FFA500',
+                                    'SENSITIZED': '#FF0000',
+                                    'IMPAIRMENT': '#8B0000'
+                                };
+                                return colors[p] || '#999';
+                            }),
+                            pointRadius: 10,
+                            pointBorderColor: '#000000',
+                            pointBorderWidth: 2,
+                            showLine: false,
+                            order: 6,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            min: Math.floor(data.ages[0]),
+                            max: Math.ceil(data.ages[data.ages.length - 1]),
+                            title: {
+                                display: true,
+                                text: 'Age (years)',
+                                font: { size: 14, weight: 'bold' }
+                            },
+                            ticks: {
+                                stepSize: 5,
+                                callback: function(value) {
+                                    return Math.round(value);
+                                }
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 1.0,
+                            title: {
+                                display: true,
+                                text: 'CNT (Computational Nociceptive Trace)',
+                                font: { size: 14, weight: 'bold' }
+                            },
+                            ticks: {
+                                stepSize: 0.1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                filter: function(item, chart) {
+                                    // Hide phase background and confidence interval detail datasets from legend
+                                    return !item.text.includes('Phase') && 
+                                           !item.text.includes('(Upper)') && 
+                                           !item.text.includes('(Lower)') &&
+                                           !item.text.includes('Knee Replacement Required');
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) {
+                                    // Show age as integer in tooltip title
+                                    return `Age: ${Math.round(context[0].parsed.x)} years`;
+                                },
+                                label: function(context) {
+                                    // Skip phase background datasets
+                                    if (context.dataset.label.includes('Phase')) {
+                                        return null;
+                                    }
+                                    // Skip knee replacement region
+                                    if (context.dataset.label.includes('Knee Replacement Required')) {
+                                        return null;
+                                    }
+                                    // For mean CNT line, find closest actual data point
+                                    if (context.dataset.label.includes('Mean CNT')) {
+                                        let closestIdx = 0;
+                                        let minDist = Infinity;
+                                        for (let i = 0; i < data.ages.length; i++) {
+                                            const dist = Math.abs(data.ages[i] - context.parsed.x);
+                                            if (dist < minDist) {
+                                                minDist = dist;
+                                                closestIdx = i;
+                                            }
+                                        }
+                                        const phase = data.phases[closestIdx];
+                                        return `CNT: ${context.parsed.y.toFixed(3)} (Phase: ${phase})`;
+                                    }
+                                    // For data points
+                                    if (context.dataset.label === 'Data Points') {
+                                        const idx = context.dataIndex;
+                                        if (idx < data.ages.length) {
+                                            return `CNT: ${data.mean_cnts[idx].toFixed(3)} (Phase: ${data.phases[idx]})`;
+                                        }
+                                    }
+                                    return context.dataset.label + ': ' + context.parsed.y.toFixed(3);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update lifetime summary - matching PNG layout
+        function updateLifetimeSummary(data) {
+            const summary = document.getElementById('lifetimeSummary');
+            const numBoxes = data.knee_replacement_age ? 5 : 4;
+            summary.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(${numBoxes}, 1fr); gap: 15px; margin-top: 20px;">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #800080 0%, #9b59b6 100%);">
+                        <div class="value">${data.summary.total_increase.toFixed(3)}</div>
+                        <div class="label">Total CNT Increase</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #6a1b9a 0%, #7b2cbf 100%);">
+                        <div class="value">${data.summary.peak_cnt.toFixed(3)}</div>
+                        <div class="label">Peak CNT</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <div class="value">${data.summary.years_worked}</div>
+                        <div class="label">Years Worked</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);">
+                        <div class="value">${data.summary.final_phase}</div>
+                        <div class="label">Final Phase</div>
+                    </div>
+                    ${data.knee_replacement_age ? `
+                    <div class="stat-card" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);">
+                        <div class="value">Age ${Math.round(data.knee_replacement_age)}</div>
+                        <div class="label">Knee Replacement</div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
+

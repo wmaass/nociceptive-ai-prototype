@@ -19,6 +19,9 @@ class ScenarioConfig:
     steps: int = 80
 
 
+# Add brick layer scenarios dynamically in simulate_lifetime_pain.py
+# They are created on-the-fly based on age and work history
+
 SCENARIOS: Dict[str, ScenarioConfig] = {
     "normal": ScenarioConfig(
         name="normal",

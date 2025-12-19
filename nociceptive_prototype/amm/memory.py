@@ -17,11 +17,18 @@ class NociceptivePrior:
 
 
 class EpisodicMemory:
-    """Persists CNT events and derives nociceptive priors."""
+    """Persists CNT events and derives nociceptive priors.
+    
+    Maintains an in-memory cache of priors for fast access within a session,
+    enabling live feedback: each new event immediately updates priors that
+    affect the next CNT calculation.
+    """
 
     def __init__(self, data_dir: Path) -> None:
         self._data_dir = data_dir
         self._data_dir.mkdir(parents=True, exist_ok=True)
+        # In-memory cache of priors per patient to enable live updates within session
+        self._priors_cache: Dict[Optional[str], List[NociceptivePrior]] = {}
 
     def append(self, event: CNTEvent) -> None:
         if event.patient_id:
@@ -62,15 +69,24 @@ class EpisodicMemory:
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("w", encoding="utf-8") as fh:
             json.dump([asdict(prior) for prior in priors], fh, indent=2)
+        # Update in-memory cache for live session feedback
+        self._priors_cache[patient_id] = priors
         return priors
 
     def load_priors(self, patient_id: Optional[str] = None) -> List[NociceptivePrior]:
+        # Check in-memory cache first (live session priors)
+        if patient_id in self._priors_cache:
+            return self._priors_cache[patient_id]
+        
         path = self._priors_path(patient_id)
         if not path.exists():
             return []
         with path.open("r", encoding="utf-8") as fh:
             raw = json.load(fh)
-        return [NociceptivePrior(**item) for item in raw]
+        priors = [NociceptivePrior(**item) for item in raw]
+        # Cache for future lookups within this session
+        self._priors_cache[patient_id] = priors
+        return priors
 
     def _load_all_events(self, patient_id: Optional[str]) -> List[Dict]:
         path = self._events_path(patient_id)
